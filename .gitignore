@@ -1,0 +1,13 @@
+# --- NEVER COMMIT: unencrypted itinerary + passphrase ---
+src/
+.env
+.env.*
+*.unencrypted.html
+
+# Generated output is published to the gh-pages branch, not committed on main
+dist/
+
+# macOS / editor / tooling noise
+.DS_Store
+node_modules/
+.claude/settings.local.json

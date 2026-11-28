@@ -26,9 +26,12 @@ save: ## Commit tooling changes on main (never src/ or .env)
 passphrase: ## Set or change the family passphrase (hidden input)
 	@zsh scripts/set-passphrase.sh
 
-share-link: ## Print a one-tap login link (contains the hashed passphrase: family only!)
-	@T="$$(mktemp -d)"; STATICRYPT_PASSWORD="$$(sed -n 's/^STATICRYPT_PASSWORD=//p' .env)" \
-	  npx --yes staticrypt@3.5.4 src/index.html -d "$$T" --config .staticrypt.json --share "$(SITE)" --share-remember 2>/dev/null | grep -o 'https://[^ ]*' | head -1; rm -rf "$$T"
+share-link: ## Copy a one-tap login link to the clipboard (acts as the passphrase: family only!)
+	@T="$$(mktemp -d)"; L="$$(STATICRYPT_PASSWORD="$$(sed -n 's/^STATICRYPT_PASSWORD=//p' .env)" \
+	  npx --yes staticrypt@3.5.4 src/index.html -d "$$T" --config .staticrypt.json --share "$(SITE)" --share-remember 2>/dev/null | grep -o 'https://[^ ]*' | head -1)"; \
+	  rm -rf "$$T"; \
+	  case "$$L" in *staticrypt_pwd=*) printf '%s' "$$L" | pbcopy; echo "One-tap family link copied to clipboard. Paste it into the family iMessage group.";; \
+	  *) echo "Could not generate the link." >&2; exit 1;; esac
 
 status: ## Show what git would publish on main
 	@git status --short; git log --oneline -3 2>/dev/null || true
